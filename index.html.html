@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>মগ নাম খেলা ও নির্মাতা</title>
+  <style>
+    :root {
+      --bg-1: #0c1222;
+      --bg-2: #172038;
+      --card: rgba(20, 29, 51, 0.86);
+      --card-2: rgba(15, 23, 42, 0.78);
+      --border: rgba(251, 191, 36, 0.22);
+      --border-soft: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --amber: #f59e0b;
+      --emerald: #34d399;
+      --sky: #38bdf8;
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(251, 191, 36, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.12), transparent 38%),
+        linear-gradient(165deg, var(--bg-2) 0%, var(--bg-1) 55%, #070b14 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", "Segoe UI", Roboto, sans-serif;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #fef3c7, #fbbf24, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(56, 189, 248, 0.22));
+      color: #fef3c7;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.42);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde68a;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Date picker row */
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .date-row label {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input[type="date"] {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color-scheme: dark;
+    }
+
+    /* Weekday buttons */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--card-2);
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .day-btn span {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .day-btn:hover { border-color: rgba(251, 191, 36, 0.45); }
+    .day-btn.active {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.34), rgba(180, 83, 9, 0.28));
+      border-color: var(--gold);
+      color: #fef3c7;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+    }
+
+    .day-btn.active span { color: #fde68a; }
+
+    /* Rule info strip */
+    .rule-strip {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 8px 12px;
+      line-height: 1.5;
+    }
+
+    .rule-strip strong { color: #fde68a; }
+
+    /* 3-Reel Slot Machine */
+    .reels-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 12px;
+    }
+
+    .reel-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 8px 10px;
+      text-align: center;
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reel-card.middle {
+      border-color: rgba(251, 191, 36, 0.72);
+      background: linear-gradient(180deg, rgba(120, 53, 15, 0.34), rgba(15, 23, 42, 0.96));
+      box-shadow: 0 0 26px rgba(245, 158, 11, 0.18);
+    }
+
+    .reel-card.spinning .reel-bn {
+      animation: flipWord 0.12s linear infinite;
+      color: #7dd3fc;
+    }
+
+    @keyframes flipWord {
+      0% { transform: translateY(-6px); opacity: 0.45; }
+      50% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(6px); opacity: 0.45; }
+    }
+
+    .reel-pos {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .reel-card.middle .reel-pos {
+      color: var(--gold);
+    }
+
+    .reel-bn {
+      font-size: 30px;
+      font-weight: 800;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .reel-en {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sky);
+      min-height: 18px;
+    }
+
+    .reel-day {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      min-height: 14px;
+    }
+
+    .reel-actions {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .mini-btn.locked {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: var(--gold);
+      color: #fef3c7;
+    }
+
+    /* Full Name Banner */
+    .result-banner {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(245, 158, 11, 0.18));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .result-label {
+      font-size: 11px;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .result-bn {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 4px 0 2px;
+      letter-spacing: 0.01em;
+    }
+
+    .result-en {
+      font-size: 16px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    /* Primary Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 110px;
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn.spin {
+      flex: 1.6;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn.save {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    /* Syllable picker chips */
+    .picker-group {
+      margin-top: 10px;
+    }
+
+    .picker-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .chip:hover { border-color: var(--sky); }
+    .chip.selected {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: var(--gold);
+      color: #fef3c7;
+    }
+    .chip .tag {
+      font-size: 9px;
+      color: #94a3b8;
+      margin-left: 3px;
+    }
+
+    /* Quiz Mode */
+    .quiz-stats {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .qstat {
+      flex: 1;
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .qstat .lbl { font-size: 10px; color: var(--muted); }
+    .qstat .val { font-size: 20px; font-weight: 800; color: var(--gold); }
+
+    .quiz-name-box {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 20px 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .quiz-prompt { font-size: 13px; color: #cbd5e1; margin-bottom: 10px; }
+
+    .quiz-syllables {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-syl {
+      font-size: 26px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-soft);
+    }
+
+    .q-syl.mid {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fef3c7;
+    }
+
+    .quiz-en {
+      font-size: 14px;
+      color: var(--sky);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .q-opt {
+      border: 1px solid var(--border-soft);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .q-opt:hover { border-color: var(--sky); }
+    .q-opt.correct {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+    .q-opt.wrong {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: var(--rose);
+      color: #ffe4e6;
+    }
+
+    .quiz-feedback {
+      min-height: 22px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+      color: #fde68a;
+    }
+
+    /* Saved & Directory */
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .saved-main { line-height: 1.3; }
+    .saved-bn { font-size: 16px; font-weight: 800; }
+    .saved-meta { font-size: 11px; color: var(--muted); }
+
+    .dir-card {
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dir-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .dir-title { font-size: 15px; font-weight: 800; color: #fde68a; }
+    .dir-letters { font-size: 11px; color: var(--muted); }
+
+    .dir-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dir-chip {
+      font-size: 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .dir-chip small { color: var(--sky); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--gold);
+      color: #fef3c7;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .day-grid { grid-template-columns: repeat(4, 1fr); }
+      .reel-bn { font-size: 24px; }
+      .result-bn { font-size: 26px; }
+      .reels-wrap { gap: 6px; }
+      .reel-card { padding: 10px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">ঐতিহ্যবাহী মগ নামকরণ পদ্ধতি</div>
+      <h1>মগ নাম খেলা ও নির্মাতা</h1>
+      <p class="subtitle">তিনটি ধ্বনির মিলন · জন্মবারের ধ্বনি থাকবে মাঝখানে</p>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="gen">নাম তৈরি ও স্পিন</button>
+      <button class="tab-btn" data-tab="quiz">কুইজ গেম</button>
+      <button class="tab-btn" data-tab="dir">ধ্বনি ভাণ্ডার</button>
+    </div>
+
+    <!-- VIEW 1: GENERATOR / SLOT GAME -->
+    <section class="view active" id="view-gen">
+      <div class="panel">
+        <div class="section-title">
+          <span>১. জন্মবার নির্বাচন করুন</span>
+          <button class="mini-btn" id="btn-sound">🔊 সাউন্ড: চালু</button>
+        </div>
+
+        <div class="date-row">
+          <label for="birth-date">জন্মতারিখ দিলে বার নিজে থেকেই বের হবে:</label>
+          <input type="date" id="birth-date" />
+        </div>
+
+        <div class="day-grid" id="day-grid"></div>
+
+        <div class="rule-strip" id="rule-strip"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <span>২. মগ নামের ৩টি ধ্বনি স্পিন করুন বা বদলান</span>
+          <span style="font-size:11px;color:#94a3b8;font-weight:500;">পছন্দের ধ্বনি লক করে বাকিগুলো ঘোরান</span>
+        </div>
+
+        <div class="reels-wrap">
+          <div class="reel-card" id="reel-0">
+            <div class="reel-pos">১ম ধ্বনি (সামনে)</div>
+            <div class="reel-bn" id="r0-bn">—</div>
+            <div class="reel-en" id="r0-en">—</div>
+            <div class="reel-day" id="r0-day"></div>
+            <div class="reel-actions">
+              <button class="mini-btn" id="lock-0">🔓 লক</button>
+              <button class="mini-btn" id="pick-0">বদলান</button>
+            </div>
+          </div>
+
+          <div class="reel-card middle" id="reel-1">
+            <div class="reel-pos">২য় ধ্বনি (জন্মবার)</div>
+            <div class="reel-bn" id="r1-bn">—</div>
+            <div class="reel-en" id="r1-en">—</div>
+            <div class="reel-day" id="r1-day"></div>
+            <div class="reel-actions">
+              <button class="mini-btn" id="lock-1">🔓 লক</button>
+              <button class="mini-btn" id="pick-1">বদলান</button>
+            </div>
+          </div>
+
+          <div class="reel-card" id="reel-2">
+            <div class="reel-pos">৩য় ধ্বনি (পেছনে)</div>
+            <div class="reel-bn" id="r2-bn">—</div>
+            <div class="reel-en" id="r2-en">—</div>
+            <div class="reel-day" id="r2-day"></div>
+            <div class="reel-actions">
+              <button class="mini-btn" id="lock-2">🔓 লক</button>
+              <button class="mini-btn" id="pick-2">বদলান</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-banner">
+          <div class="result-label" id="result-day-label">জন্মবার: রবিবার</div>
+          <div class="result-bn" id="result-bn">—</div>
+          <div class="result-en" id="result-en">—</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn spin" id="btn-spin">🎲 নাম স্পিন করুন</button>
+          <button class="btn" id="btn-copy">📋 কপি</button>
+          <button class="btn save" id="btn-save">♥ সংরক্ষণ</button>
+        </div>
+
+        <div class="picker-group" id="picker-box" style="display:none;">
+          <div class="picker-label" id="picker-label">ধ্বনি বেছে নিন:</div>
+          <div class="chip-wrap" id="picker-chips"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="saved-panel">
+        <div class="section-title">
+          <span>সংরক্ষিত মগ নাম (<span id="saved-count">০</span>)</span>
+          <button class="mini-btn" id="btn-clear-saved">সব মুছুন</button>
+        </div>
+        <div class="saved-list" id="saved-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ GAME -->
+    <section class="view" id="view-quiz">
+      <div class="panel">
+        <div class="quiz-stats">
+          <div class="qstat">
+            <div class="lbl">স্কোর</div>
+            <div class="val" id="q-score">০</div>
+          </div>
+          <div class="qstat">
+            <div class="lbl">ধারাবাহিক</div>
+            <div class="val" id="q-streak">০</div>
+          </div>
+          <div class="qstat">
+            <div class="lbl">সেরা স্কোর</div>
+            <div class="val" id="q-best">০</div>
+          </div>
+        </div>
+
+        <div class="quiz-name-box">
+          <div class="quiz-prompt">এই মগ নামটি দেখে বলুন—ব্যক্তির <strong>জন্মবার</strong> কোনটি?</div>
+          <div class="quiz-syllables">
+            <span class="q-syl" id="q-s0">—</span>
+            <span class="q-syl mid" id="q-s1">—</span>
+            <span class="q-syl" id="q-s2">—</span>
+          </div>
+          <div class="quiz-en" id="q-en">—</div>
+        </div>
+
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+
+        <div class="btn-row">
+          <button class="btn spin" id="btn-next-q">পরবর্তী প্রশ্ন ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DIRECTORY -->
+    <section class="view" id="view-dir">
+      <div class="panel">
+        <div class="section-title"><span>মগ নামকরণের নিয়ম</span></div>
+        <div class="rule-strip" style="margin-top:0;">
+          • প্রতিটি মগ নাম <strong>৩টি ধ্বনি</strong> দিয়ে গঠিত হয়।<br />
+          • <strong>যে বারে জন্ম</strong>, সেই বারের ধ্বনিটি নামের <strong>মাঝখানে (২য় স্থানে)</strong> থাকে।<br />
+          • বরাদ্দকৃত মূল বর্ণগুলো সরাসরি নামের মধ্যে ব্যবহার করা হয় না; কেবল সেই বর্ণগুলো থেকে তৈরি <strong>ধ্বনিগুলোই</strong> ব্যবহৃত হয়।<br />
+          • রবিবারের <strong>আ (Ah)</strong> ও <strong>ইং (Eng)</strong> সামনে (Prefix) এবং <strong>উ (Oo)</strong> সামনে বা পেছনে (Prefix/Suffix) ব্যবহৃত হয়।
+        </div>
+      </div>
+      <div id="dir-container"></div>
+    </section>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      // Exact data from the user's specification
+      const DAYS = [
+        {
+          id: 0,
+          name: "রবিবার",
+          en: "Sunday",
+          letters: "অ, আ, ই, উ, এ",
+          syllables: [
+            { bn: "অ", en: "Aw", pos: "any" },
+            { bn: "অং", en: "Aung", pos: "any" },
+            { bn: "আ", en: "Ah", pos: "prefix" },
+            { bn: "উ", en: "Oo", pos: "prefix_suffix" },
+            { bn: "ইং", en: "Eng", pos: "prefix" }
+          ]
+        },
+        {
+          id: 1,
+          name: "সোমবার",
+          en: "Monday",
+          letters: "ক, খ, গ, ঙ",
+          syllables: [
+            { bn: "ক্রা", en: "Kra", pos: "any" },
+            { bn: "ক্য", en: "Kyaw", pos: "any" },
+            { bn: "ক্রি", en: "Kri", pos: "any" },
+            { bn: "ক্রৈং", en: "Kroin", pos: "any" },
+            { bn: "ক্রে", en: "Krey", pos: "any" },
+            { bn: "খ্য", en: "Khyaw", pos: "any" },
+            { bn: "খ্যে", en: "Khyey", pos: "any" },
+            { bn: "খ্যাইং", en: "Khyain", pos: "any" },
+            { bn: "খৈং", en: "Khoin", pos: "any" },
+            { bn: "খ্রা", en: "Khra", pos: "any" },
+            { bn: "গা", en: "Ga", pos: "any" },
+            { bn: "গ্য", en: "Gyaw", pos: "any" }
+          ]
+        },
+        {
+          id: 2,
+          name: "মঙ্গলবার",
+          en: "Tuesday",
+          letters: "চ, ছ, জ, ঞ",
+          syllables: [
+            { bn: "চো", en: "Cho", pos: "any" },
+            { bn: "চিং", en: "Ching", pos: "any" },
+            { bn: "চাইং", en: "Chaing", pos: "any" },
+            { bn: "ছাইং", en: "Chhaing", pos: "any" },
+            { bn: "জু", en: "Joo", pos: "any" },
+            { bn: "জাইং", en: "Jaing", pos: "any" },
+            { bn: "জ্না", en: "Jna", pos: "any" },
+            { bn: "ঞো", en: "Nyo", pos: "any" },
+            { bn: "ঞৈং", en: "Nyoin", pos: "any" }
+          ]
+        },
+        {
+          id: 3,
+          name: "বুধবার",
+          en: "Wednesday",
+          letters: "র, ল, য়, ওয়া",
+          syllables: [
+            { bn: "রি", en: "Ri", pos: "any" },
+            { bn: "রাইং", en: "Raing", pos: "any" },
+            { bn: "রৈং", en: "Raing", pos: "any" },
+            { bn: "রা", en: "Ra", pos: "any" },
+            { bn: "রেঃ", en: "Rey", pos: "any" },
+            { bn: "ল্হা", en: "Lha", pos: "any" },
+            { bn: "লু", en: "Lu", pos: "any" },
+            { bn: "লাইঙঃ", en: "Laing", pos: "any" },
+            { bn: "লৈং", en: "Loing", pos: "any" },
+            { bn: "লি", en: "Li", pos: "any" },
+            { bn: "ওয়া", en: "Wa", pos: "any" },
+            { bn: "ওয়াইং", en: "Waing", pos: "any" },
+            { bn: "য়ে", en: "Ye", pos: "any" },
+            { bn: "য়ৈং", en: "Yaing", pos: "any" }
+          ]
+        },
+        {
+          id: 4,
+          name: "বৃহস্পতিবার",
+          en: "Thursday",
+          letters: "প, ফ, ব, ম",
+          syllables: [
+            { bn: "পাইং", en: "Paing", pos: "any" },
+            { bn: "প্রে", en: "Pre", pos: "any" },
+            { bn: "পি", en: "Pi", pos: "any" },
+            { bn: "ফ্রু", en: "Fru", pos: "any" },
+            { bn: "ফ্রং", en: "Frong", pos: "any" },
+            { bn: "মং", en: "Mong", pos: "any" },
+            { bn: "মে", en: "May", pos: "any" },
+            { bn: "মা", en: "Ma", pos: "any" },
+            { bn: "বাইং", en: "Baing", pos: "any" }
+          ]
+        },
+        {
+          id: 5,
+          name: "শুক্রবার",
+          en: "Friday",
+          letters: "স, হ",
+          syllables: [
+            { bn: "সা", en: "Sa", pos: "any" },
+            { bn: "সোয়ে", en: "Swey", pos: "any" },
+            { bn: "সাইং", en: "Saing", pos: "any" },
+            { bn: "সিং", en: "Sing", pos: "any" },
+            { bn: "হিই", en: "Hii", pos: "any" },
+            { bn: "হৈং", en: "Hoing", pos: "any" }
+          ]
+        },
+        {
+          id: 6,
+          name: "শনিবার",
+          en: "Saturday",
+          letters: "ত, থ, দ, ন",
+          syllables: [
+            { bn: "তু", en: "Tu", pos: "any" },
+            { bn: "তাক", en: "Tak", pos: "any" },
+            { bn: "তে", en: "Te", pos: "any" },
+            { bn: "তাইং", en: "Taaing", pos: "any" },
+            { bn: "থোয়াইং", en: "Thwain", pos: "any" },
+            { bn: "থুই", en: "Thui", pos: "any" },
+            { bn: "দো", en: "Do", pos: "any" },
+            { bn: "দা", en: "Da", pos: "any" },
+            { bn: "দৈং", en: "Daayn", pos: "any" },
+            { bn: "দি", en: "Di", pos: "any" },
+            { bn: "নাইং", en: "Naing", pos: "any" },
+            { bn: "নু", en: "Nu", pos: "any" },
+            { bn: "নিং", en: "Ning", pos: "any" }
+          ]
+        }
+      ];
+
+      // Build flat pools respecting Prefix / Middle / Suffix rules
+      const ALL_SYLS = [];
+      DAYS.forEach(d => {
+        d.syllables.forEach(s => ALL_SYLS.push({ ...s, dayId: d.id, dayName: d.name }));
+      });
+      const PREFIX_POOL = ALL_SYLS.filter(s => s.pos === 'any' || s.pos === 'prefix' || s.pos === 'prefix_suffix');
+      const SUFFIX_POOL = ALL_SYLS.filter(s => s.pos === 'any' || s.pos === 'prefix_suffix');
+      const middlePool = (dayId) => DAYS[dayId].syllables
+        .filter(s => s.pos === 'any')
+        .map(s => ({ ...s, dayId, dayName: DAYS[dayId].name }));
+
+      const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      const toBn = (n) => String(n).replace(/\d/g, d => BN_DIGITS[d]);
+
+      // Storage
+      let savedNames = [];
+      let quizBest = 0;
+      try {
+        savedNames = JSON.parse(localStorage.getItem('mog_saved_names') || '[]') || [];
+        quizBest = parseInt(localStorage.getItem('mog_quiz_best') || '0', 10) || 0;
+      } catch (e) {}
+
+      function persist() {
+        try {
+          localStorage.setItem('mog_saved_names', JSON.stringify(savedNames));
+          localStorage.setItem('mog_quiz_best', String(quizBest));
+        } catch (e) {}
+      }
+
+      // Web Audio synth
+      let audioCtx = null;
+      let soundOn = true;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      }
+      function playTone(freq, dur = 0.08, type = 'triangle', gainVal = 0.1) {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      const sfxTick = () => playTone(380 + Math.random() * 140, 0.045, 'triangle', 0.06);
+      const sfxStop = () => {
+        playTone(523.25, 0.14, 'triangle', 0.12);
+        setTimeout(() => playTone(659.25, 0.18, 'triangle', 0.12), 70);
+      };
+      const sfxGood = () => {
+        playTone(523.25, 0.12, 'triangle', 0.13);
+        setTimeout(() => playTone(783.99, 0.18, 'triangle', 0.13), 80);
+      };
+      const sfxBad = () => playTone(185, 0.22, 'sawtooth', 0.08);
+
+      // Toast
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+      }
+
+      // State
+      let selectedDay = 0;
+      let locked = [false, false, false];
+      let current = [null, null, null];
+      let spinning = false;
+      let activePickerSlot = -1;
+
+      const pickRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      // Render weekday selector
+      const dayGridEl = document.getElementById('day-grid');
+      function renderDayButtons() {
+        dayGridEl.innerHTML = '';
+        DAYS.forEach(d => {
+          const b = document.createElement('button');
+          b.className = 'day-btn' + (d.id === selectedDay ? ' active' : '');
+          b.innerHTML = `${d.name}<span>${d.en.slice(0,3)}</span>`;
+          b.addEventListener('click', () => {
+            ensureAudio();
+            selectDay(d.id);
+          });
+          dayGridEl.appendChild(b);
+        });
+      }
+
+      function selectDay(dayId) {
+        selectedDay = dayId;
+        renderDayButtons();
+        const d = DAYS[dayId];
+        document.getElementById('rule-strip').innerHTML =
+          `<strong>${d.name} (${d.en})</strong> — বরাদ্দ বর্ণ: ${d.letters} <br/>` +
+          `<span style="color:#94a3b8">মনে রাখুন: এই বর্ণগুলো সরাসরি ব্যবহৃত হয় না, শুধু এগুলো দিয়ে তৈরি ধ্বনিই নামের মাঝখানে বসবে।</span>`;
+        if (!locked[1]) {
+          current[1] = pickRand(middlePool(dayId));
+        }
+        renderReels();
+        if (activePickerSlot === 1) openPicker(1);
+      }
+
+      function renderReels() {
+        [0, 1, 2].forEach(i => {
+          const s = current[i];
+          document.getElementById(`r${i}-bn`).textContent = s ? s.bn : '—';
+          document.getElementById(`r${i}-en`).textContent = s ? s.en : '—';
+          document.getElementById(`r${i}-day`).textContent = s ? `${s.dayName}` : '';
+          const lb = document.getElementById(`lock-${i}`);
+          lb.textContent = locked[i] ? '🔒 লকড' : '🔓 লক';
+          lb.classList.toggle('locked', locked[i]);
+        });
+        const fullBn = current.map(s => s ? s.bn : '').join(' ');
+        const fullEn = current.map(s => s ? s.en : '').join(' ');
+        document.getElementById('result-day-label').textContent = `জন্মবার: ${DAYS[selectedDay].name} (${DAYS[selectedDay].en})`;
+        document.getElementById('result-bn').textContent = fullBn || '—';
+        document.getElementById('result-en').textContent = fullEn || '—';
+      }
+
+      function spinNames() {
+        ensureAudio();
+        if (spinning) return;
+        spinning = true;
+        document.getElementById('btn-spin').disabled = true;
+
+        [0, 1, 2].forEach(i => {
+          if (!locked[i]) document.getElementById(`reel-${i}`).classList.add('spinning');
+        });
+
+        let ticks = 0;
+        const maxTicks = 10;
+        const timer = setInterval(() => {
+          ticks++;
+          sfxTick();
+          if (!locked[0]) current[0] = pickRand(PREFIX_POOL);
+          if (!locked[1]) current[1] = pickRand(middlePool(selectedDay));
+          if (!locked[2]) current[2] = pickRand(SUFFIX_POOL);
+          renderReels();
+
+          if (ticks >= maxTicks) {
+            clearInterval(timer);
+            // Avoid identical adjacent syllables if unlocked
+            if (!locked[0] && current[0] && current[1] && current[0].bn === current[1].bn) {
+              current[0] = pickRand(PREFIX_POOL);
+            }
+            if (!locked[2] && current[2] && current[1] && current[2].bn === current[1].bn) {
+              current[2] = pickRand(SUFFIX_POOL);
+            }
+            [0, 1, 2].forEach(i => document.getElementById(`reel-${i}`).classList.remove('spinning'));
+            renderReels();
+            sfxStop();
+            spinning = false;
+            document.getElementById('btn-spin').disabled = false;
+          }
+        }, 70);
+      }
+
+      function openPicker(slot) {
+        const box = document.getElementById('picker-box');
+        if (activePickerSlot === slot && box.style.display === 'block') {
+          box.style.display = 'none';
+          activePickerSlot = -1;
+          return;
+        }
+        activePickerSlot = slot;
+        box.style.display = 'block';
+        const labels = [
+          '১ম ধ্বনি (সামনের জন্য) বেছে নিন:',
+          `২য় ধ্বনি (কেবল ${DAYS[selectedDay].name}-এর ধ্বনি):`,
+          '৩য় ধ্বনি (পেছনের জন্য) বেছে নিন:'
+        ];
+        document.getElementById('picker-label').textContent = labels[slot];
+        const pool = slot === 0 ? PREFIX_POOL : (slot === 1 ? middlePool(selectedDay) : SUFFIX_POOL);
+        const wrap = document.getElementById('picker-chips');
+        wrap.innerHTML = '';
+        pool.forEach(s => {
+          const c = document.createElement('button');
+          const sel = current[slot] && current[slot].bn === s.bn && current[slot].dayId === s.dayId;
+          c.className = 'chip' + (sel ? ' selected' : '');
+          c.innerHTML = `${s.bn} <span class="tag">${s.en}</span>`;
+          c.addEventListener('click', () => {
+            ensureAudio();
+            current[slot] = s;
+            renderReels();
+            playTone(480, 0.08, 'triangle', 0.08);
+            openPicker(slot); // refresh highlight
+            activePickerSlot = slot;
+            box.style.display = 'block';
+          });
+          wrap.appendChild(c);
+        });
+      }
+
+      // Saved names
+      function renderSaved() {
+        const list = document.getElementById('saved-list');
+        document.getElementById('saved-count').textContent = toBn(savedNames.length);
+        if (savedNames.length === 0) {
+          list.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:8px;">এখনো কোনো নাম সংরক্ষণ করা হয়নি।</div>';
+          return;
+        }
+        list.innerHTML = '';
+        savedNames.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'saved-item';
+          row.innerHTML = `
+            <div class="saved-main">
+              <div class="saved-bn">${item.bn}</div>
+              <div class="saved-meta">${item.en} · ${item.dayName}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="mini-btn" data-copy="${idx}">কপি</button>
+              <button class="mini-btn" data-del="${idx}">মুছুন</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+        list.querySelectorAll('[data-copy]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = savedNames[Number(btn.dataset.copy)];
+            copyText(`${it.bn} (${it.en})`);
+          });
+        });
+        list.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            savedNames.splice(Number(btn.dataset.del), 1);
+            persist();
+            renderSaved();
+          });
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('কপি হয়েছে: ' + text)).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast('কপি হয়েছে: ' + text);
+      }
+
+      // Wire Generator buttons
+      document.getElementById('birth-date').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const dt = new Date(e.target.value + 'T12:00:00');
+        if (!isNaN(dt.getTime())) {
+          ensureAudio();
+          selectDay(dt.getDay());
+          showToast(`জন্মবার শনাক্ত হয়েছে: ${DAYS[dt.getDay()].name}`);
+        }
+      });
+
+      [0, 1, 2].forEach(i => {
+        document.getElementById(`lock-${i}`).addEventListener('click', () => {
+          ensureAudio();
+          locked[i] = !locked[i];
+          renderReels();
+        });
+        document.getElementById(`pick-${i}`).addEventListener('click', () => {
+          ensureAudio();
+          openPicker(i);
+        });
+      });
+
+      document.getElementById('btn-spin').addEventListener('click', spinNames);
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const bn = current.map(s => s ? s.bn : '').join(' ');
+        const en = current.map(s => s ? s.en : '').join(' ');
+        copyText(`${bn} (${en})`);
+      });
+      document.getElementById('btn-save').addEventListener('click', () => {
+        const bn = current.map(s => s ? s.bn : '').join(' ').trim();
+        const en = current.map(s => s ? s.en : '').join(' ').trim();
+        if (!bn) return;
+        if (savedNames.some(s => s.bn === bn)) {
+          showToast('এই নামটি আগেই সংরক্ষিত আছে!');
+          return;
+        }
+        savedNames.unshift({ bn, en, dayName: DAYS[selectedDay].name });
+        persist();
+        renderSaved();
+        showToast('নামটি সংরক্ষিত হয়েছে!');
+      });
+      document.getElementById('btn-clear-saved').addEventListener('click', () => {
+        savedNames = [];
+        persist();
+        renderSaved();
+        showToast('সংরক্ষিত তালিকা খালি করা হয়েছে');
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        ensureAudio();
+        soundOn = !soundOn;
+        document.getElementById('btn-sound').textContent = soundOn ? '🔊 সাউন্ড: চালু' : '🔇 সাউন্ড: বন্ধ';
+      });
+
+      // --- QUIZ GAME ---
+      let qScore = 0, qStreak = 0, qAnswerDay = 0, qAnswered = false;
+      function updateQuizStats() {
+        document.getElementById('q-score').textContent = toBn(qScore);
+        document.getElementById('q-streak').textContent = toBn(qStreak);
+        document.getElementById('q-best').textContent = toBn(quizBest);
+      }
+
+      function nextQuizQuestion() {
+        qAnswered = false;
+        qAnswerDay = Math.floor(Math.random() * 7);
+        const s0 = pickRand(PREFIX_POOL);
+        const s1 = pickRand(middlePool(qAnswerDay));
+        const s2 = pickRand(SUFFIX_POOL);
+
+        document.getElementById('q-s0').textContent = s0.bn;
+        document.getElementById('q-s1').textContent = s1.bn;
+        document.getElementById('q-s2').textContent = s2.bn;
+        document.getElementById('q-en').textContent = `${s0.en} ${s1.en} ${s2.en}`;
+        document.getElementById('quiz-feedback').textContent = '';
+
+        const opts = [qAnswerDay];
+        while (opts.length < 4) {
+          const r = Math.floor(Math.random() * 7);
+          if (!opts.includes(r)) opts.push(r);
+        }
+        opts.sort(() => Math.random() - 0.5);
+
+        const wrap = document.getElementById('quiz-options');
+        wrap.innerHTML = '';
+        opts.forEach(dId => {
+          const b = document.createElement('button');
+          b.className = 'q-opt';
+          b.textContent = `${DAYS[dId].name} (${DAYS[dId].en})`;
+          b.addEventListener('click', () => {
+            if (qAnswered) return;
+            ensureAudio();
+            qAnswered = true;
+            const fb = document.getElementById('quiz-feedback');
+            if (dId === qAnswerDay) {
+              b.classList.add('correct');
+              qScore += 10;
+              qStreak += 1;
+              if (qScore > quizBest) { quizBest = qScore; persist(); }
+              sfxGood();
+              fb.style.color = '#6ee7b7';
+              fb.textContent = `সঠিক! মাঝের “${s1.bn} (${s1.en})” ধ্বনিটি ${DAYS[qAnswerDay].name}-এর।`;
+            } else {
+              b.classList.add('wrong');
+              qStreak = 0;
+              sfxBad();
+              fb.style.color = '#fda4af';
+              fb.textContent = `ভুল হয়েছে! সঠিক উত্তর: ${DAYS[qAnswerDay].name} (ধ্বনি: ${s1.bn})।`;
+              wrap.querySelectorAll('.q-opt').forEach((ob, idx) => {
+                if (opts[idx] === qAnswerDay) ob.classList.add('correct');
+              });
+            }
+            updateQuizStats();
+          });
+          wrap.appendChild(b);
+        });
+        updateQuizStats();
+      }
+
+      document.getElementById('btn-next-q').addEventListener('click', () => {
+        ensureAudio();
+        nextQuizQuestion();
+      });
+
+      // --- DIRECTORY ---
+      function renderDirectory() {
+        const cont = document.getElementById('dir-container');
+        cont.innerHTML = '';
+        DAYS.forEach(d => {
+          const card = document.createElement('div');
+          card.className = 'dir-card';
+          const chips = d.syllables.map(s => {
+            let note = '';
+            if (s.pos === 'prefix') note = ' · Prefix';
+            else if (s.pos === 'prefix_suffix') note = ' · Prefix/Suffix';
+            return `<span class="dir-chip">${s.bn} <small>(${s.en}${note})</small></span>`;
+          }).join('');
+          card.innerHTML = `
+            <div class="dir-head">
+              <div class="dir-title">${toBn(d.id + 1)}. ${d.name} (${d.en})</div>
+              <div class="dir-letters">বরাদ্দ বর্ণ: ${d.letters}</div>
+            </div>
+            <div class="dir-chips">${chips}</div>
+          `;
+          cont.appendChild(card);
+        });
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(tb => {
+        tb.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+          tb.classList.add('active');
+          document.getElementById('view-' + tb.dataset.tab).classList.add('active');
+          if (tb.dataset.tab === 'quiz' && !document.getElementById('quiz-options').children.length) {
+            nextQuizQuestion();
+          }
+        });
+      });
+
+      // Init
+      current = [
+        pickRand(PREFIX_POOL),
+        pickRand(middlePool(0)),
+        pickRand(SUFFIX_POOL)
+      ];
+      selectDay(0);
+      renderSaved();
+      renderDirectory();
+      nextQuizQuestion();
+    })();
+  </script>
+</body>
+</html>
