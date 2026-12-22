@@ -26,6 +26,16 @@ jobs:
 
       - name: Initialize Capacitor & Build Android project
         run: |
+          mkdir -p www
+          if [ -f "index.html.html" ]; then
+            cp "index.html.html" "www/index.html"
+          elif [ -f "index.html" ]; then
+            cp "index.html" "www/index.html"
+          else
+            FIRST_HTML=$(ls *.html 2>/dev/null | head -n 1)
+            cp "$FIRST_HTML" "www/index.html"
+          fi
+          echo '{"appId":"com.mog.namegame","appName":"মগ নাম খেলা","webDir":"www"}' > capacitor.config.json
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android
